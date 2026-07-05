@@ -3,221 +3,305 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Floor Request — Connexion</title>
+<title>Floor Request — Le Sound System Interactif</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root{
     --bg:#f5f3ec; --paper:#ffffff; --paper-line:#e2ded0;
-    --ink:#0a0a0a; --ink-dim:#6b6b75;
-    --accent:#2f6fed; --accent-ink:#ffffff;
-    --eyebrow:#2f6fed; --torn:#d8d4c4; --danger:#d93838;
+    --ink:#0a0a0a; --ink-dim:#52525b;
+    --accent:#000000; --accent-blue:#2f6fed; --accent-ink:#ffffff;
+    --torn:#d8d4c4; --danger:#d93838;
   }
+  
   *{box-sizing:border-box;margin:0;padding:0;}
   
-  body{
+  html, body {
     background: var(--bg); 
     color: var(--ink);
     font-family: 'Oswald', -apple-system, sans-serif;
     min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    padding: 20px;
-    overflow: hidden;
-    position: relative;
-    perspective: 1000px;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
   }
 
-  /* Fond de bulles/particules organiques en mouvement constant */
-  .animated-bg {
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    z-index: 1;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  .blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(60px);
-    opacity: 0.15;
-    animation: floatBlob 12s infinite ease-in-out;
-  }
-  .blob-1 { width: 400px; height: 400px; background: var(--accent); top: -10%; left: -10%; animation-duration: 14s; }
-  .blob-2 { width: 500px; height: 500px; background: #e2ded0; bottom: -20%; right: -10%; animation-duration: 18s; animation-delay: -3s; }
-  .blob-3 { width: 300px; height: 300px; background: var(--eyebrow); top: 40%; right: 20%; animation-duration: 10s; animation-delay: -5s; }
-
-  @keyframes floatBlob {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    33% { transform: translate(40px, -60px) scale(1.15); }
-    66% { transform: translate(-30px, 30px) scale(0.9); }
-  }
-
-  /* Overlay de texture retro style papier/grain */
+  /* Grain cinématographique / Texture rétro permanente */
   .texture-overlay {
-    position: absolute;
+    position: fixed;
     top: 0; left: 0; width: 100%; height: 100%;
-    z-index: 2;
+    z-index: 999;
     pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
   }
 
-  .mono{font-family:'JetBrains Mono',monospace;}
+  /* Spotlight dynamique suivant le curseur */
+  .cursor-spotlight {
+    position: fixed;
+    top: 0; left: 0;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(47, 111, 237, 0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    transition: transform 0.1s ease-out;
+  }
 
-  /* Carte interactive avec effet d'entrée 3D et suivi de souris */
-  .card{
-    width: 100%; max-width: 420px;
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* Layout Principal Scindé en Deux */
+  .main-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 80px 40px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 60px;
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (max-width: 1024px) {
+    .main-container { grid-template-columns: 1fr; padding: 40px 20px; }
+  }
+
+  /* --- SECTION MANIFESTE & ARGUMENTS (STYLE CIAO KOMBUCHA) --- */
+  .showcase-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .brand-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--accent-blue);
+    margin-bottom: 20px;
+    display: inline-block;
+  }
+
+  /* Les trois adjectifs signatures massifs */
+  .adjectives-manifesto {
+    margin: 30px 0;
+    border-left: 2px solid var(--ink);
+    padding-left: 20px;
+  }
+
+  .adj-word {
+    font-size: 72px;
+    line-height: 0.9;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    display: block;
+    cursor: default;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.3s ease;
+  }
+
+  .adj-word:hover {
+    transform: translateX(10px) scale(1.03);
+    color: var(--accent-blue);
+  }
+
+  .pitch-text {
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--ink-dim);
+    max-width: 540px;
+    margin-bottom: 40px;
+  }
+
+  /* Analyse technique du fonctionnement (DJ Jargon) */
+  .workflow-analysis {
+    margin-top: 40px;
+    border-top: 1px dashed var(--torn);
+    padding-top: 40px;
+  }
+
+  .workflow-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 25px;
+  }
+
+  .step-node {
+    margin-bottom: 30px;
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    transition: opacity 0.3s ease;
+  }
+
+  .step-node:hover {
+    opacity: 0.8;
+  }
+
+  .step-track {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent-blue);
+  }
+
+  .step-meta h3 {
+    font-size: 20px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  .step-meta p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-dim);
+  }
+
+  /* Égaliseur interactif CSS en bas */
+  .audio-visualizer {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 40px;
+    margin-top: 20px;
+  }
+
+  .v-bar {
+    flex: 1;
+    background: var(--paper-line);
+    height: 10%;
+    transition: height 0.15s ease, background-color 0.3s ease;
+  }
+
+  /* --- MODULE DE CONNEXION AVANCÉ (THE INTERACTIVE INTERFACE) --- */
+  .interface-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 460px;
     background: var(--paper);
     border: 1px solid var(--paper-line);
-    border-radius: 12px;
-    padding: 35px;
+    padding: 40px;
     position: relative;
-    z-index: 10;
-    box-shadow: 0 20px 50px rgba(10, 10, 10, 0.05);
+    box-shadow: 0 30px 90px rgba(10, 10, 10, 0.04);
     transform-style: preserve-3d;
-    transform: translateY(30px) rotateX(10px);
-    opacity: 0;
-    animation: cardEntrance 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    transition: transform 0.15s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.3s ease;
+    transition: box-shadow 0.5s ease;
   }
+
   .card:hover {
-    box-shadow: 0 30px 70px rgba(47, 111, 237, 0.12);
+    box-shadow: 0 40px 120px rgba(47, 111, 237, 0.08);
   }
 
-  @keyframes cardEntrance {
-    to { transform: translateY(0) rotateX(0); opacity: 1; }
+  .card-header-meta {
+    text-align: center;
+    margin-bottom: 30px;
   }
 
-  /* Typographies animées */
-  .eyebrow{
-    font-family: 'Zapfino', 'Brush Script MT', cursive;
-    font-size: 24px; color: var(--eyebrow); text-align: center;
-    transform: translateZ(20px);
-    animation: waveText 3s infinite ease-in-out;
-  }
-  @keyframes waveText {
-    0%, 100% { transform: translateZ(20px) translateY(0) rotate(-1deg); }
-    50% { transform: translateZ(20px) translateY(-4px) rotate(1deg); }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--ink-dim);
   }
 
-  h1{
-    font-family: 'Impact', 'Haettenschweiler', sans-serif;
-    font-size: 36px; text-transform: uppercase; text-align: center;
-    font-weight: 400; margin: 4px 0 24px;
-    letter-spacing: 1px;
-    transform: translateZ(30px);
-    background: linear-gradient(45deg, var(--ink), var(--accent));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+  h1 {
+    font-size: 42px;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    margin-top: 5px;
   }
 
-  /* Onglets avec barre d'accentuation fluide */
-  .tabs{ 
-    display: flex; 
-    border-bottom: 1px dashed var(--torn); 
-    margin-bottom: 25px; 
+  /* Sélecteur type Crossfader de DJ */
+  .crossfader-tabs {
+    background: var(--bg);
+    padding: 4px;
+    display: flex;
     position: relative;
+    margin-bottom: 30px;
+    border: 1px solid var(--paper-line);
   }
-  .tab {
-    flex: 1; text-align: center; padding: 12px;
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
-    text-transform: uppercase; letter-spacing: .06em; font-weight: 700;
-    color: var(--ink-dim); cursor: pointer; 
-    position: relative;
-    transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+  .cf-trigger {
+    flex: 1;
+    text-align: center;
+    padding: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--ink-dim);
+    cursor: pointer;
     z-index: 2;
-  }
-  .tab.active{ color: var(--accent); }
-  
-  .tab-indicator {
-    position: absolute;
-    bottom: -1px; left: 0; width: 50%; height: 2px;
-    background: var(--accent);
-    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-    transform: translateX(0);
+    transition: color 0.3s ease;
   }
 
-  /* Conteneur fluide pour effet glissant élastique */
-  .form-container {
+  .cf-trigger.active {
+    color: var(--paper);
+  }
+
+  .cf-slider-knob {
+    position: absolute;
+    top: 4px; left: 4px;
+    width: calc(50% - 4px);
+    height: calc(100% - 8px);
+    background: var(--ink);
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    z-index: 1;
+  }
+
+  /* Gestion fluide des conteneurs coulissants */
+  .deck-container {
     position: relative;
     overflow: hidden;
     transition: height 0.4s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
-  .form-wrapper {
+  .deck-wrapper {
     display: flex;
     width: 200%;
-    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
-  .form-panel {
+  .deck-panel {
     width: 50%;
-    padding: 2px;
     opacity: 0;
-    transform: scale(0.96);
-    transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: scale(0.97) translateZ(0);
+    transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
     pointer-events: none;
-    display: block !important; /* On gère la visibilité par opacité/transform maintenant */
   }
-  .form-panel.active {
+
+  .deck-panel.active {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1) translateZ(0);
     pointer-events: all;
   }
 
-  /* Champs épurés interactifs */
-  .field { margin-bottom: 18px; position: relative; }
+  /* Inputs perfectionnés */
+  .field {
+    margin-bottom: 20px;
+  }
+
   .field label {
-    display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px;
-    letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); 
-    margin-bottom: 6px;
-    transition: color 0.3s ease, transform 0.3s ease;
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 8px;
   }
+
   .field input {
-    width: 100%; background: var(--bg); border: 1px solid var(--paper-line);
-    border-radius: 6px; color: var(--ink); font-family: 'Oswald', sans-serif;
-    font-size: 16px; padding: 14px; outline: none;
-    transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
-  .field input:focus {
-    border-color: var(--accent);
-    background-color: var(--paper);
-    transform: scale(1.01) translateY(-2px);
-    box-shadow: 0 5px 15px rgba(47, 111, 237, 0.06);
-  }
-  .field input:focus + label {
-    color: var(--accent);
-  }
-
-  /* Bouton dynamique avec effet de brillance */
-  .submit {
-    width: 100%; background: var(--accent); color: var(--accent-ink);
-    border: none; border-radius: 6px; padding: 15px;
-    font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 15px;
-    text-transform: uppercase; letter-spacing: .08em; cursor: pointer; 
-    margin-top: 10px;
-    position: relative;
-    overflow: hidden;
-    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
-  }
-  .submit::before {
-    content: '';
-    position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-    transition: left 0.6s ease;
-  }
-  .submit:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(47, 111, 237, 0.3);
-  }
-  .submit:hover::before {
-    left: 100%;
-  }
-  .submit:active {
-    transform: translateY(1px);
-  }
-
-  /* Secousse d'erreur (shake animation) */
-  .error {
-    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--danger);
-    text-align: center; margin-top:
+    width: 100%;
+    background:
