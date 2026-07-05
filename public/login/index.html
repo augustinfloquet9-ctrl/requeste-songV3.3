@@ -304,4 +304,375 @@
 
   .field input {
     width: 100%;
-    background:
+    background: var(--bg);
+    border: 1px solid var(--paper-line);
+    color: var(--ink);
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    padding: 14px;
+    outline: none;
+    transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.2s ease;
+  }
+
+  .field input:focus {
+    border-color: var(--ink);
+    background-color: var(--paper);
+    transform: translateY(-1px);
+  }
+
+  /* Bouton d'action à impulsion */
+  .submit {
+    width: 100%;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 16px;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    margin-top: 10px;
+    position: relative;
+    overflow: hidden;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+  }
+
+  .submit:hover {
+    background-color: var(--accent-blue);
+    transform: translateY(-2px);
+  }
+
+  .submit:active {
+    transform: translateY(0);
+  }
+
+  /* Séparateurs et boutons tiers */
+  .divider {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--torn);
+    margin: 25px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    position: relative;
+  }
+
+  #google-btn-wrap {
+    display: flex;
+    justify-content: center;
+    transition: transform 0.2s ease;
+  }
+  
+  #google-btn-wrap:hover {
+    transform: scale(1.01);
+  }
+
+  /* Secousse d'erreur de modulation */
+  .error {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--danger);
+    text-align: center;
+    margin-top: 15px;
+    display: none;
+    padding: 10px;
+    border: 1px solid var(--danger);
+    background: rgba(219, 56, 56, 0.02);
+    animation: shakeModulation 0.4s ease;
+  }
+
+  @keyframes shakeModulation {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="texture-overlay"></div>
+<div class="cursor-spotlight" id="spotlight"></div>
+
+<main class="main-container">
+  
+  <section class="showcase-side">
+    <span class="brand-tag">Système Floor Request v3.3</span>
+    
+    <div class="adjectives-manifesto">
+      <span class="adj-word">Électrisant</span>
+      <span class="adj-word">Instantané</span>
+      <span class="adj-word">Hypnotique</span>
+    </div>
+
+    <p class="pitch-text">
+      Brisez la barrière entre la cabine et le dancefloor. Une architecture haute fidélité qui permet à votre public de moduler le mix en temps réel sans jamais couper le rythme.
+    </p>
+
+    <div class="workflow-analysis">
+      <h2 class="workflow-title">Protocole de synchronisation</h2>
+      
+      <div class="step-node">
+        <div class="step-track">01</div>
+        <div class="step-meta">
+          <h3>Le Signal QR</h3>
+          <p>Chaque compte DJ déploie une fréquence unique sous forme de QR Code haute résolution. Disposez-le sur vos façades, écrans ou régie.</p>
+        </div>
+      </div>
+
+      <div class="step-node">
+        <div class="step-track">02</div>
+        <div class="step-meta">
+          <h3>La Modulation Collective</h3>
+          <p>Le public scanne, explore le line-up en cours, propose des tracks ou vote pour les requêtes prioritaires sans installer la moindre application.</p>
+        </div>
+      </div>
+
+      <div class="step-node">
+        <div class="step-track">03</div>
+        <div class="step-meta">
+          <h3>Le Monitoring Live</h3>
+          <p>Votre tableau de bord DJ trie instantanément les requêtes selon l'énergie du dancefloor. Ajustez vos BPM, validez les titres et contrôlez votre set.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="audio-visualizer" id="visualizer">
+      </div>
+  </section>
+
+  <section class="interface-side">
+    <div class="card" id="interactive-card">
+      
+      <div class="card-header-meta">
+        <span class="eyebrow">Accès Console</span>
+        <h1>Floor Request</h1>
+      </div>
+
+      <div class="crossfader-tabs">
+        <div class="cf-trigger active" id="tab-login">Connexion</div>
+        <div class="cf-trigger" id="tab-register">Inscription</div>
+        <div class="cf-slider-knob" id="crossfader-knob"></div>
+      </div>
+
+      <div id="google-btn-wrap"></div>
+      <div class="divider">Modulation par email</div>
+
+      <div class="deck-container" id="deck-container">
+        <div class="deck-wrapper" id="deck-wrapper">
+          
+          <div class="deck-panel active" id="panel-login">
+            <div class="field">
+              <label>Adresse Email</label>
+              <input id="login-email" type="email" placeholder="nom@agence.com" autocomplete="email">
+            </div>
+            <div class="field">
+              <label>Mot de passe</label>
+              <input id="login-password" type="password" placeholder="••••••••">
+            </div>
+            <button class="submit" id="login-btn">Lancer la session</button>
+            <div class="error" id="login-error"></div>
+          </div>
+
+          <div class="deck-panel" id="panel-register">
+            <div class="field">
+              <label>Nom de scène / Pseudo DJ</label>
+              <input id="reg-name" type="text" placeholder="ex: DJ Subwoofer">
+            </div>
+            <div class="field">
+              <label>Adresse Email</label>
+              <input id="reg-email" type="email" placeholder="contact@dj.com" autocomplete="email">
+            </div>
+            <div class="field">
+              <label>Mot de passe</label>
+              <input id="reg-password" type="password" placeholder="Minimum 6 caractères">
+            </div>
+            <button class="submit" id="register-btn">Enregistrer la console</button>
+            <div class="error" id="register-error"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// --- HAUTEUR DYNAMIQUE ET FLUIDE ---
+function updateDeckHeight() {
+  const activePanel = document.querySelector('.deck-panel.active');
+  if(activePanel) {
+    $('deck-container').style.height = activePanel.offsetHeight + 'px';
+  }
+}
+
+// --- LOGIQUE DU CROSSFADER (TABS) ---
+function crossfadeTo(target) {
+  const isLogin = target === 'login';
+  
+  $('tab-login').classList.toggle('active', isLogin);
+  $('tab-register').classList.toggle('active', !isLogin);
+  
+  $('panel-login').classList.toggle('active', isLogin);
+  $('panel-register').classList.toggle('active', !isLogin);
+  
+  $('deck-wrapper').style.transform = isLogin ? 'translateX(0%)' : 'translateX(-50%)';
+  $('crossfader-knob').style.transform = isLogin ? 'translateX(0%)' : 'translateX(100%)';
+  
+  setTimeout(updateDeckHeight, 50);
+}
+
+$('tab-login').addEventListener('click', () => crossfadeTo('login'));
+$('tab-register').addEventListener('click', () => crossfadeTo('register'));
+
+window.addEventListener('load', updateDeckHeight);
+window.addEventListener('resize', updateDeckHeight);
+
+// --- ANIMATION SUIVI SPOTLIGHT & TILT 3D DE LA CARTE ---
+const card = $('interactive-card');
+const spotlight = $('spotlight');
+
+document.addEventListener('mousemove', (e) => {
+  // Déplacement du spotlight lumineux de fond
+  spotlight.style.left = e.clientX + 'px';
+  spotlight.style.top = e.clientY + 'px';
+  
+  // Parallaxe 3D sur la carte principale
+  const xAxis = (window.innerWidth / 2 - e.clientX) / 35;
+  const yAxis = (window.innerHeight / 2 - e.clientY) / 35;
+  card.style.transform = `rotateY(${xAxis}deg) rotateX(${-yAxis}deg) translateZ(10px)`;
+});
+
+document.addEventListener('mouseleave', () => {
+  card.style.transform = `rotateY(0deg) rotateX(0deg) translateZ(0px)`;
+});
+
+// --- ÉGALISEUR ACOUSTIQUE INTERACTIF ---
+const visualizer = $('visualizer');
+const barCount = 30;
+for (let i = 0; i < barCount; i++) {
+  const bar = document.createElement('div');
+  bar.className = 'v-bar';
+  visualizer.appendChild(bar);
+}
+
+const bars = document.querySelectorAll('.v-bar');
+function animateVisualizer() {
+  bars.forEach(bar => {
+    // Calcul de fréquence aléatoire style battement de mesure
+    const heightPercentage = Math.floor(Math.random() * 85) + 15;
+    bar.style.height = heightPercentage + '%';
+    
+    // Alerte visuelle : coloration progressive si le son sature fictivement
+    if(heightPercentage > 80) {
+      bar.style.backgroundColor = 'var(--accent-blue)';
+    } else {
+      bar.style.backgroundColor = 'var(--paper-line)';
+    }
+  });
+}
+let visInterval = setInterval(animateVisualizer, 120);
+
+// Accélération de l'égaliseur au survol des adjectifs signatures
+document.querySelectorAll('.adj-word').forEach(word => {
+  word.addEventListener('mouseenter', () => {
+    clearInterval(visInterval);
+    visInterval = setInterval(animateVisualizer, 60);
+    bars.forEach(b => b.style.backgroundColor = 'var(--ink)');
+  });
+  word.addEventListener('mouseleave', () => {
+    clearInterval(visInterval);
+    visInterval = setInterval(animateVisualizer, 120);
+  });
+});
+
+// --- INTERACTION DES COMPTES & GOOGLE IDENTITY API (INCHANGÉ) ---
+async function initGoogle(){
+  try{
+    const res = await fetch('/api/config');
+    const cfg = await res.json();
+    if(!cfg.googleEnabled) return;
+    google.accounts.id.initialize({
+      client_id: cfg.googleClientId,
+      callback: onGoogleCredential,
+    });
+    google.accounts.id.renderButton($('google-btn-wrap'), { theme:'outline', size:'large', width: 380 });
+  }catch(e){}
+}
+
+async function onGoogleCredential(response){
+  try{
+    const res = await fetch('/api/auth/google', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ credential: response.credential }),
+    });
+    const data = await res.json();
+    if(!res.ok) { showError('login-error', data.error || 'Connexion Google impossible'); return; }
+    window.location.href = '/dj-app/' + data.slug;
+  }catch(e){
+    showError('login-error', 'Erreur réseau, réessayez');
+  }
+}
+window.addEventListener('load', initGoogle);
+
+function showError(id, msg){
+  const el = $(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+  updateDeckHeight();
+  
+  // Reset de la modulation d'erreur (secousse)
+  el.style.animation = 'none';
+  el.offsetHeight; 
+  el.style.animation = null;
+}
+
+// Actions d'envois des formulaires vers l'API Express
+$('login-btn').addEventListener('click', async () => {
+  const email = $('login-email').value.trim();
+  const password = $('login-password').value;
+  $('login-error').style.display = 'none';
+  try{
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if(!res.ok) return showError('login-error', data.error || 'Erreur de connexion');
+    window.location.href = '/dj-app/' + data.slug;
+  }catch(e){
+    showError('login-error', 'Erreur réseau, réessayez');
+  }
+});
+
+$('register-btn').addEventListener('click', async () => {
+  const displayName = $('reg-name').value.trim();
+  const email = $('reg-email').value.trim();
+  const password = $('reg-password').value;
+  $('register-error').style.display = 'none';
+  try{
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ displayName, email, password }),
+    });
+    const data = await res.json();
+    if(!res.ok) return showError('register-error', data.error || 'Erreur à l\'inscription');
+    window.location.href = '/dj-app/' + data.slug;
+  }catch(e){
+    showError('register-error', 'Erreur réseau, réessayez');
+  }
+});
+
+['login-email','login-password'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key==='Enter') $('login-btn').click(); }));
+['reg-name','reg-email','reg-password'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key==='Enter') $('register-btn').click(); }));
+</script>
+</body>
+</html>
