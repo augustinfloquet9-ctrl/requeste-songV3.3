@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réglages — Floor Request</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f3ec; --paper:#ffffff; --paper-line:#e2ded0;
+    --ink:#0a0a0a; --ink-dim:#6b6b75;
+    --accent:#2f6fed; --torn:#d8d4c4; --danger:#d93838; --ok:#238636;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{ background:var(--bg); color:var(--ink); font-family:'Oswald',sans-serif; padding-bottom:60px; }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .wrap{max-width:820px; margin:0 auto; padding:0 20px;}
+
+  @media (min-width:900px){
+    body{ background: linear-gradient(180deg, var(--paper-line) 0%, var(--bg) 260px); }
+    .wrap{ background:var(--paper); border:1px solid var(--paper-line); border-radius:14px; margin-top:40px; padding:36px 40px 50px; box-shadow:0 24px 60px rgba(20,18,10,.06); }
+  }
+
+  .head{ padding:30px 0 15px; border-bottom:1px dashed var(--torn); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+  .head h1{ font-family:'Impact',sans-serif; font-size:32px; text-transform:uppercase; }
+  .btn{ background:var(--paper); border:1px solid var(--paper-line); color:var(--ink); padding:8px 14px; font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase; cursor:pointer; border-radius:3px; text-decoration:none; display:inline-flex; align-items:center; font-size:13px; }
+
+  .section{ margin:30px 0; background:var(--paper); border:1px solid var(--paper-line); border-radius:8px; padding:22px; }
+  .section h2{ font-family:'Impact',sans-serif; font-size:20px; text-transform:uppercase; margin-bottom:16px; font-weight:400; }
+
+  .field{margin-bottom:16px;}
+  .field label{ display:block; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-dim); margin-bottom:6px; }
+  .field input[type=text], .field input[type=email], .field input[type=url], .field select{
+    width:100%; background:var(--bg); border:1px solid var(--paper-line); border-radius:3px;
+    color:var(--ink); font-family:'Oswald',sans-serif; font-size:15px; padding:10px; outline:none;
+  }
+  .field input[type=color]{ width:70px; height:42px; border:1px solid var(--paper-line); border-radius:3px; padding:2px; cursor:pointer; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:600px){ .row2{ grid-template-columns:1fr; } }
+
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--paper-line); }
+  .toggle-row:last-child{ border-bottom:none; }
+  .toggle-row .lbl{ font-size:15px; font-weight:500; }
+  .toggle-row .sub{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-dim); }
+  .switch{ position:relative; width:44px; height:24px; flex-shrink:0; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider{ position:absolute; inset:0; background:var(--paper-line); border-radius:100px; cursor:pointer; transition:.2s; }
+  .slider::before{ content:""; position:absolute; width:18px; height:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+  .switch input:checked + .slider{ background:var(--accent); }
+  .switch input:checked + .slider::before{ transform:translateX(20px); }
+
+  .save-btn{ background:var(--accent); color:#fff; border:none; border-radius:3px; padding:13px 26px; font-family:'Oswald',sans-serif; font-weight:700; font-size:14px; text-transform:uppercase; cursor:pointer; }
+  .saved-msg{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ok); margin-left:14px; display:none; }
+
+  .qr-box{ display:flex; align-items:center; gap:16px; }
+  .qr-box img{ width:100px; height:100px; border-radius:4px; background:#fff; padding:4px; border:1px solid var(--paper-line); }
+  .qr-box .link{ font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--accent); word-break:break-all; text-decoration:none; border-bottom:1px dashed var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="head">
+    <h1>⚙️ Réglages</h1>
+    <a class="btn" id="back-link" href="#">← Retour au dashboard</a>
+  </div>
+
+  <div class="section">
+    <h2>Ton lien & QR code</h2>
+    <div class="qr-box">
+      <img id="qr-img" alt="QR code">
+      <div>
+        <div class="field" style="margin-bottom:4px;">
+          <label>Lien à partager / scanner</label>
+          <a class="link" id="public-link" href="#" target="_blank">chargement...</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Apparence</h2>
+    <div class="row2">
+      <div class="field">
+        <label>Couleur d'accent</label>
+        <input type="color" id="f-accent" value="#2f6fed">
+      </div>
+      <div class="field">
+        <label>Police principale (titres)</label>
+        <select id="f-font-title">
+          <option value="Impact">Impact</option>
+          <option value="Montserrat">Montserrat</option>
+          <option value="Poppins">Poppins</option>
+          <option value="Playfair Display">Playfair Display</option>
+          <option value="Oswald">Oswald</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Police secondaire (sous-titres)</label>
+      <select id="f-font-eyebrow">
+        <option value="Zapfino">Zapfino</option>
+        <option value="Dancing Script">Dancing Script</option>
+        <option value="Pacifico">Pacifico</option>
+        <option value="Oswald">Oswald (sans script)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Image de fond (URL — laisse vide pour le fond par défaut)</label>
+      <input type="url" id="f-background" placeholder="https://...">
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Liens & contact</h2>
+    <div class="field">
+      <label>Lien de ta cagnotte (laisse vide pour masquer le bloc)</label>
+      <input type="url" id="f-cagnotte" placeholder="https://www.lepotcommun.fr/...">
+    </div>
+    <div class="field">
+      <label>Lien de ta boutique / merch (laisse vide pour masquer le bloc)</label>
+      <input type="url" id="f-merch" placeholder="https://ta-boutique.com">
+    </div>
+    <div class="field">
+      <label>Email de contact affiché au public</label>
+      <input type="email" id="f-email" placeholder="toi@exemple.com">
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Blocs affichés sur ta page publique</h2>
+    <div class="toggle-row">
+      <div><div class="lbl">Cagnotte</div><div class="sub">masqué automatiquement si le lien est vide</div></div>
+      <label class="switch"><input type="checkbox" id="b-cagnotte" checked><span class="slider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div><div class="lbl">Demandes de musique</div><div class="sub">proposition + file d'attente par votes</div></div>
+      <label class="switch"><input type="checkbox" id="b-musique" checked><span class="slider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div><div class="lbl">Agenda</div><div class="sub">tes prochaines dates</div></div>
+      <label class="switch"><input type="checkbox" id="b-agenda" checked><span class="slider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div><div class="lbl">Messages directs</div><div class="sub">ligne directe pour te contacter</div></div>
+      <label class="switch"><input type="checkbox" id="b-messages" checked><span class="slider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div><div class="lbl">Page contact</div><div class="sub">ton email affiché</div></div>
+      <label class="switch"><input type="checkbox" id="b-contact" checked><span class="slider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div><div class="lbl">Merch</div><div class="sub">masqué automatiquement si le lien est vide</div></div>
+      <label class="switch"><input type="checkbox" id="b-merch"><span class="slider"></span></label>
+    </div>
+  </div>
+
+  <div style="display:flex; align-items:center; margin-top:20px;">
+    <button class="save-btn" id="save-btn">Enregistrer</button>
+    <span class="saved-msg" id="saved-msg">✓ Enregistré</span>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const SLUG = location.pathname.split('/').filter(Boolean)[1];
+
+async function boot(){
+  try{
+    const me = await fetch('/api/me');
+    if(!me.ok) throw new Error();
+    const meData = await me.json();
+    if(meData.slug !== SLUG){ window.location.href = '/dj-app/' + meData.slug + '/settings'; return; }
+    $('back-link').href = '/dj-app/' + SLUG;
+
+    const res = await fetch(`/api/${SLUG}/settings`);
+    const data = await res.json();
+
+    $('public-link').textContent = window.location.origin + '/public-app/' + SLUG;
+    $('public-link').href = window.location.origin + '/public-app/' + SLUG;
+    const qrRes = await fetch(`/api/${SLUG}/qrcode`);
+    if(qrRes.ok){ const qrData = await qrRes.json(); $('qr-img').src = qrData.dataUrl; }
+
+    $('f-accent').value = data.theme.accent || '#2f6fed';
+    $('f-font-title').value = data.theme.fontMain || 'Impact';
+    $('f-font-eyebrow').value = data.theme.fontEyebrow || 'Zapfino';
+    $('f-background').value = data.theme.backgroundUrl || '';
+    $('f-cagnotte').value = data.cagnotteUrl || '';
+    $('f-merch').value = data.merchUrl || '';
+    $('f-email').value = data.contactEmail || '';
+
+    const blocks = data.blocks || {};
+    $('b-cagnotte').checked = blocks.cagnotte !== false;
+    $('b-musique').checked = blocks.musique !== false;
+    $('b-agenda').checked = blocks.agenda !== false;
+    $('b-messages').checked = blocks.messages !== false;
+    $('b-contact').checked = blocks.contact !== false;
+    $('b-merch').checked = blocks.merch === true;
+  }catch(e){
+    window.location.href = '/login';
+  }
+}
+
+$('save-btn').addEventListener('click', async () => {
+  const payload = {
+    theme: {
+      accent: $('f-accent').value,
+      fontMain: $('f-font-title').value,
+      fontEyebrow: $('f-font-eyebrow').value,
+      backgroundUrl: $('f-background').value.trim(),
+    },
+    cagnotteUrl: $('f-cagnotte').value.trim(),
+    merchUrl: $('f-merch').value.trim(),
+    contactEmail: $('f-email').value.trim(),
+    blocks: {
+      cagnotte: $('b-cagnotte').checked,
+      musique: $('b-musique').checked,
+      agenda: $('b-agenda').checked,
+      messages: $('b-messages').checked,
+      contact: $('b-contact').checked,
+      merch: $('b-merch').checked,
+    },
+  };
+  await fetch(`/api/${SLUG}/settings`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  $('saved-msg').style.display = 'inline';
+  setTimeout(() => { $('saved-msg').style.display = 'none'; }, 2000);
+});
+
+boot();
+</script>
+</body>
+</html>
