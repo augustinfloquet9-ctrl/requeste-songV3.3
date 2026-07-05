@@ -15,194 +15,209 @@
     --eyebrow:#2f6fed; --torn:#d8d4c4; --danger:#d93838;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
+  
   body{
-    background:var(--bg); color:var(--ink);
-    font-family:'Oswald',-apple-system,sans-serif;
-    min-height:100vh;
-    display:flex; align-items:center; justify-content:center;
-    padding:20px;
+    background: var(--bg); 
+    color: var(--ink);
+    font-family: 'Oswald', -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+    position: relative;
+    perspective: 1000px;
   }
+
+  /* Fond de bulles/particules organiques en mouvement constant */
+  .animated-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.15;
+    animation: floatBlob 12s infinite ease-in-out;
+  }
+  .blob-1 { width: 400px; height: 400px; background: var(--accent); top: -10%; left: -10%; animation-duration: 14s; }
+  .blob-2 { width: 500px; height: 500px; background: #e2ded0; bottom: -20%; right: -10%; animation-duration: 18s; animation-delay: -3s; }
+  .blob-3 { width: 300px; height: 300px; background: var(--eyebrow); top: 40%; right: 20%; animation-duration: 10s; animation-delay: -5s; }
+
+  @keyframes floatBlob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(40px, -60px) scale(1.15); }
+    66% { transform: translate(-30px, 30px) scale(0.9); }
+  }
+
+  /* Overlay de texture retro style papier/grain */
+  .texture-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 2;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+
   .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* Carte interactive avec effet d'entrée 3D et suivi de souris */
   .card{
-    width:100%; max-width:420px;
-    background:var(--paper);
-    border:1px solid var(--paper-line);
-    border-radius:8px;
-    padding:30px;
+    width: 100%; max-width: 420px;
+    background: var(--paper);
+    border: 1px solid var(--paper-line);
+    border-radius: 12px;
+    padding: 35px;
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 20px 50px rgba(10, 10, 10, 0.05);
+    transform-style: preserve-3d;
+    transform: translateY(30px) rotateX(10px);
+    opacity: 0;
+    animation: cardEntrance 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transition: transform 0.15s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.3s ease;
   }
+  .card:hover {
+    box-shadow: 0 30px 70px rgba(47, 111, 237, 0.12);
+  }
+
+  @keyframes cardEntrance {
+    to { transform: translateY(0) rotateX(0); opacity: 1; }
+  }
+
+  /* Typographies animées */
   .eyebrow{
-    font-family:'Zapfino','Brush Script MT',cursive;
-    font-size:22px; color:var(--eyebrow); text-align:center;
+    font-family: 'Zapfino', 'Brush Script MT', cursive;
+    font-size: 24px; color: var(--eyebrow); text-align: center;
+    transform: translateZ(20px);
+    animation: waveText 3s infinite ease-in-out;
   }
+  @keyframes waveText {
+    0%, 100% { transform: translateZ(20px) translateY(0) rotate(-1deg); }
+    50% { transform: translateZ(20px) translateY(-4px) rotate(1deg); }
+  }
+
   h1{
-    font-family:'Impact','Haettenschweiler',sans-serif;
-    font-size:30px; text-transform:uppercase; text-align:center;
-    font-weight:400; margin:4px 0 24px;
+    font-family: 'Impact', 'Haettenschweiler', sans-serif;
+    font-size: 36px; text-transform: uppercase; text-align: center;
+    font-weight: 400; margin: 4px 0 24px;
+    letter-spacing: 1px;
+    transform: translateZ(30px);
+    background: linear-gradient(45deg, var(--ink), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
-  .tabs{ display:flex; border-bottom:1px dashed var(--torn); margin-bottom:20px; }
-  .tab{
-    flex:1; text-align:center; padding:10px;
-    font-family:'JetBrains Mono',monospace; font-size:12px;
-    text-transform:uppercase; letter-spacing:.06em; font-weight:700;
-    color:var(--ink-dim); cursor:pointer; border-bottom:2px solid transparent;
+
+  /* Onglets avec barre d'accentuation fluide */
+  .tabs{ 
+    display: flex; 
+    border-bottom: 1px dashed var(--torn); 
+    margin-bottom: 25px; 
+    position: relative;
   }
-  .tab.active{ color:var(--accent); border-bottom-color:var(--accent); }
-  .field{margin-bottom:14px;}
-  .field label{
-    display:block; font-family:'JetBrains Mono',monospace; font-size:10px;
-    letter-spacing:.14em; text-transform:uppercase; color:var(--ink-dim); margin-bottom:6px;
+  .tab {
+    flex: 1; text-align: center; padding: 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    text-transform: uppercase; letter-spacing: .06em; font-weight: 700;
+    color: var(--ink-dim); cursor: pointer; 
+    position: relative;
+    transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 2;
   }
-  .field input{
-    width:100%; background:var(--bg); border:1px solid var(--paper-line);
-    border-radius:3px; color:var(--ink); font-family:'Oswald',sans-serif;
-    font-size:16px; padding:12px; outline:none;
+  .tab.active{ color: var(--accent); }
+  
+  .tab-indicator {
+    position: absolute;
+    bottom: -1px; left: 0; width: 50%; height: 2px;
+    background: var(--accent);
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    transform: translateX(0);
   }
-  .field input:focus{border-color:var(--accent);}
-  .submit{
-    width:100%; background:var(--accent); color:var(--accent-ink);
-    border:none; border-radius:3px; padding:13px;
-    font-family:'Oswald',sans-serif; font-weight:700; font-size:14px;
-    text-transform:uppercase; letter-spacing:.06em; cursor:pointer; margin-top:4px;
+
+  /* Conteneur fluide pour effet glissant élastique */
+  .form-container {
+    position: relative;
+    overflow: hidden;
+    transition: height 0.4s cubic-bezier(0.25, 1, 0.5, 1);
   }
-  .error{
-    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--danger);
-    text-align:center; margin-top:12px; display:none;
+
+  .form-wrapper {
+    display: flex;
+    width: 200%;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .form-panel{display:none;}
-  .form-panel.active{display:block;}
-</style>
-</head>
-<body>
 
-<div class="card">
-  <div class="eyebrow">Espace DJ</div>
-  <h1>Floor Request</h1>
-
-  <div class="tabs">
-    <div class="tab active" id="tab-login">Connexion</div>
-    <div class="tab" id="tab-register">Créer un compte</div>
-  </div>
-
-  <div id="google-btn-wrap" style="margin-bottom:16px;"></div>
-  <div class="divider" style="text-align:center; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-dim); margin-bottom:16px; text-transform:uppercase;">ou avec ton email</div>
-
-  <div class="form-panel active" id="panel-login">
-    <div class="field">
-      <label>Email</label>
-      <input id="login-email" type="email" placeholder="toi@exemple.com">
-    </div>
-    <div class="field">
-      <label>Mot de passe</label>
-      <input id="login-password" type="password" placeholder="••••••••">
-    </div>
-    <button class="submit" id="login-btn">Se connecter</button>
-    <div class="error" id="login-error"></div>
-  </div>
-
-  <div class="form-panel" id="panel-register">
-    <div class="field">
-      <label>Nom de scène / pseudo DJ</label>
-      <input id="reg-name" type="text" placeholder="ex: DJ Augustin">
-    </div>
-    <div class="field">
-      <label>Email</label>
-      <input id="reg-email" type="email" placeholder="toi@exemple.com">
-    </div>
-    <div class="field">
-      <label>Mot de passe</label>
-      <input id="reg-password" type="password" placeholder="6 caractères minimum">
-    </div>
-    <button class="submit" id="register-btn">Créer mon compte</button>
-    <div class="error" id="register-error"></div>
-  </div>
-</div>
-
-<script>
-const $ = (id) => document.getElementById(id);
-
-async function initGoogle(){
-  try{
-    const res = await fetch('/api/config');
-    const cfg = await res.json();
-    if(!cfg.googleEnabled) return;
-    google.accounts.id.initialize({
-      client_id: cfg.googleClientId,
-      callback: onGoogleCredential,
-    });
-    google.accounts.id.renderButton($('google-btn-wrap'), { theme:'outline', size:'large', width: 360 });
-  }catch(e){}
-}
-
-async function onGoogleCredential(response){
-  try{
-    const res = await fetch('/api/auth/google', {
-      method:'POST',
-      headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({ credential: response.credential }),
-    });
-    const data = await res.json();
-    if(!res.ok) { showError('login-error', data.error || 'Connexion Google impossible'); return; }
-    window.location.href = '/dj-app/' + data.slug;
-  }catch(e){
-    showError('login-error', 'Erreur reseau, reessaie');
+  .form-panel {
+    width: 50%;
+    padding: 2px;
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    display: block !important; /* On gère la visibilité par opacité/transform maintenant */
   }
-}
-window.addEventListener('load', initGoogle);
-
-function showTab(name){
-  $('tab-login').classList.toggle('active', name === 'login');
-  $('tab-register').classList.toggle('active', name === 'register');
-  $('panel-login').classList.toggle('active', name === 'login');
-  $('panel-register').classList.toggle('active', name === 'register');
-}
-$('tab-login').addEventListener('click', () => showTab('login'));
-$('tab-register').addEventListener('click', () => showTab('register'));
-
-function showError(id, msg){
-  const el = $(id);
-  el.textContent = msg;
-  el.style.display = 'block';
-}
-
-$('login-btn').addEventListener('click', async () => {
-  const email = $('login-email').value.trim();
-  const password = $('login-password').value;
-  $('login-error').style.display = 'none';
-  try{
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await res.json();
-    if(!res.ok) return showError('login-error', data.error || 'Erreur de connexion');
-    window.location.href = '/dj-app/' + data.slug;
-  }catch(e){
-    showError('login-error', 'Erreur reseau, reessaie');
+  .form-panel.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: all;
   }
-});
 
-$('register-btn').addEventListener('click', async () => {
-  const displayName = $('reg-name').value.trim();
-  const email = $('reg-email').value.trim();
-  const password = $('reg-password').value;
-  $('register-error').style.display = 'none';
-  try{
-    const res = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ displayName, email, password }),
-    });
-    const data = await res.json();
-    if(!res.ok) return showError('register-error', data.error || 'Erreur a l\'inscription');
-    window.location.href = '/dj-app/' + data.slug;
-  }catch(e){
-    showError('register-error', 'Erreur reseau, reessaie');
+  /* Champs épurés interactifs */
+  .field { margin-bottom: 18px; position: relative; }
+  .field label {
+    display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); 
+    margin-bottom: 6px;
+    transition: color 0.3s ease, transform 0.3s ease;
   }
-});
+  .field input {
+    width: 100%; background: var(--bg); border: 1px solid var(--paper-line);
+    border-radius: 6px; color: var(--ink); font-family: 'Oswald', sans-serif;
+    font-size: 16px; padding: 14px; outline: none;
+    transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .field input:focus {
+    border-color: var(--accent);
+    background-color: var(--paper);
+    transform: scale(1.01) translateY(-2px);
+    box-shadow: 0 5px 15px rgba(47, 111, 237, 0.06);
+  }
+  .field input:focus + label {
+    color: var(--accent);
+  }
 
-['login-email','login-password'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key==='Enter') $('login-btn').click(); }));
-['reg-name','reg-email','reg-password'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key==='Enter') $('register-btn').click(); }));
-</script>
-</body>
-</html>
+  /* Bouton dynamique avec effet de brillance */
+  .submit {
+    width: 100%; background: var(--accent); color: var(--accent-ink);
+    border: none; border-radius: 6px; padding: 15px;
+    font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 15px;
+    text-transform: uppercase; letter-spacing: .08em; cursor: pointer; 
+    margin-top: 10px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
+  }
+  .submit::before {
+    content: '';
+    position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.6s ease;
+  }
+  .submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(47, 111, 237, 0.3);
+  }
+  .submit:hover::before {
+    left: 100%;
+  }
+  .submit:active {
+    transform: translateY(1px);
+  }
+
+  /* Secousse d'erreur (shake animation) */
+  .error {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--danger);
+    text-align: center; margin-top:
